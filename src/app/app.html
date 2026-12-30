@@ -1,0 +1,182 @@
+<canvas #sky class="sky" aria-hidden="true"></canvas>
+<div class="glow" aria-hidden="true"></div>
+
+<a class="skip" href="#work">Skip to work</a>
+
+<header class="top">
+  <a class="brand" href="#home" aria-label="Gokulakannan A, back to the top">GK<span>.</span></a>
+  <a class="resume" [href]="person.resume" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span></a>
+</header>
+
+<nav class="rail" aria-label="Sections">
+  @for (s of sections; track s.id) {
+    <a [href]="'#' + s.id" [attr.aria-label]="s.label" [class.on]="active() === s.id" [attr.aria-current]="active() === s.id ? 'true' : null">
+      <span class="txt">{{ s.label }}</span>
+      <span class="dot" aria-hidden="true"></span>
+    </a>
+  }
+</nav>
+
+<main>
+  <section id="home" class="panel" aria-labelledby="home-title">
+    <div class="copy">
+      <p class="kicker">{{ person.role }} · {{ person.city }}</p>
+      <h1 id="home-title">Gokulakannan A</h1>
+      <p class="role">Angular and TypeScript, from Figma to release.</p>
+      <p class="lede">
+        I build the screens people use all day: an eight-app clinic suite at work, and small offline Android apps for
+        problems I actually have.
+      </p>
+      <div class="actions">
+        <a class="btn" href="#work">See my work</a>
+        <a class="btn ghost" [href]="person.resume" target="_blank" rel="noopener">Resume (PDF)</a>
+      </div>
+      <p class="status"><span class="pulse" aria-hidden="true"></span>{{ person.status }}</p>
+    </div>
+    <div class="art" aria-hidden="true"></div>
+  </section>
+
+  <section id="work" class="panel work" aria-labelledby="work-title">
+    <div class="work-side">
+      <div>
+        <p class="kicker">01 · Selected work</p>
+        <h2 id="work-title">Things I've built</h2>
+      </div>
+      <div class="art" aria-hidden="true"></div>
+      <div class="tabs" role="tablist" aria-label="Projects">
+        @for (w of work; track w.id; let i = $index) {
+          <button
+            type="button"
+            role="tab"
+            [id]="'tab-' + w.id"
+            [attr.aria-selected]="i === picked()"
+            [attr.aria-controls]="'panel-work'"
+            [tabIndex]="i === picked() ? 0 : -1"
+            (click)="pick(i)"
+            (keydown)="onTabKey($event, i)"
+          >
+            <span class="num">0{{ i + 1 }}</span>{{ w.title }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div id="panel-work" class="detail-wrap" role="tabpanel" [attr.aria-labelledby]="'tab-' + current().id">
+      @for (item of [current()]; track item.id) {
+        <article class="detail">
+          <p class="meta">{{ item.meta }}</p>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.summary }}</p>
+          <p class="part"><strong>My part.</strong> {{ item.myPart }}</p>
+          <ul class="chips" aria-label="Built with">
+            @for (s of item.stack; track s) {
+              <li>{{ s }}</li>
+            }
+          </ul>
+
+          @if (item.phoneShots; as shots) {
+            <div class="phones">
+              @for (s of shots; track s.src) {
+                <img [src]="s.src" [alt]="s.alt" width="416" height="900" loading="lazy" />
+              }
+            </div>
+          }
+
+          @if (item.siteShots; as shots) {
+            <div class="sites">
+              @for (s of shots; track s.src) {
+                <figure>
+                  <a [href]="s.link" target="_blank" rel="noopener">
+                    <img [src]="s.src" [alt]="s.alt" width="1440" height="900" loading="lazy" />
+                  </a>
+                  <figcaption>
+                    <a [href]="s.link" target="_blank" rel="noopener">{{ s.caption }}&nbsp;<span aria-hidden="true">↗</span></a>
+                  </figcaption>
+                </figure>
+              }
+            </div>
+          }
+
+          @if (item.links; as links) {
+            <p class="links">
+              @for (l of links; track l.href) {
+                <a class="btn small ghost" [href]="l.href" target="_blank" rel="noopener">{{ l.label }}&nbsp;<span aria-hidden="true">↗</span></a>
+              }
+            </p>
+          }
+          @if (item.note) {
+            <p class="note">{{ item.note }}</p>
+          }
+        </article>
+      }
+    </div>
+  </section>
+
+  <section id="experience" class="panel flip" aria-labelledby="exp-title">
+    <div class="art" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="kicker">02 · Experience · {{ job.when }}</p>
+      <h2 id="exp-title">{{ job.where }}</h2>
+      <p class="role">{{ job.title }}</p>
+      <ul class="points">
+        @for (p of job.points; track p) {
+          <li>{{ p }}</li>
+        }
+      </ul>
+      <div class="edu">
+        <p class="meta">{{ education.when }}</p>
+        <p class="edu-title">{{ education.title }}</p>
+        <p>{{ education.where }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills" class="panel" aria-labelledby="skills-title">
+    <div class="copy">
+      <p class="kicker">03 · Skills</p>
+      <h2 id="skills-title">What I work with</h2>
+      @for (g of skills; track g.heading) {
+        <div class="group">
+          <h3>{{ g.heading }}</h3>
+          <ul class="chips">
+            @for (i of g.items; track i) {
+              <li>{{ i }}</li>
+            }
+          </ul>
+          @if (g.note) {
+            <p class="note">{{ g.note }}</p>
+          }
+        </div>
+      }
+      <div class="group">
+        <h3>Also built</h3>
+        <dl class="also">
+          @for (s of smallerWork; track s.title) {
+            <div>
+              <dt>{{ s.title }}</dt>
+              <dd>{{ s.text }}</dd>
+            </div>
+          }
+        </dl>
+      </div>
+    </div>
+    <div class="art" aria-hidden="true"></div>
+  </section>
+
+  <section id="contact" class="panel flip" aria-labelledby="contact-title">
+    <div class="art" aria-hidden="true"></div>
+    <div class="copy">
+      <p class="kicker">04 · Contact</p>
+      <h2 id="contact-title">Hiring for a frontend role?</h2>
+      <p class="lede">Write to me. I'm an immediate joiner and open to relocation.</p>
+      <a class="mail" [href]="'mailto:' + person.email">{{ mailUser }}<wbr />{{ mailDomain }}</a>
+      <ul class="contact">
+        <li><span>Phone</span><a [href]="person.phoneHref">{{ person.phone }}</a></li>
+        <li><span>LinkedIn</span><a [href]="person.linkedin" target="_blank" rel="noopener">gokulakannan03</a></li>
+        <li><span>GitHub</span><a [href]="person.github" target="_blank" rel="noopener">Kannan-Dev-01</a></li>
+        <li><span>Resume</span><a [href]="person.resume" target="_blank" rel="noopener">One-page PDF</a></li>
+      </ul>
+      <p class="foot">© {{ year }} {{ person.name }} · Built with Angular and a canvas full of pixels</p>
+    </div>
+  </section>
+</main>
