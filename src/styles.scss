@@ -32,12 +32,6 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-snap-type: y proximity;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -86,6 +80,10 @@ p {
   outline: 2px solid var(--lime);
   outline-offset: 3px;
   border-radius: 6px;
+}
+
+html.locked {
+  overflow: hidden;
 }
 
 ::selection {

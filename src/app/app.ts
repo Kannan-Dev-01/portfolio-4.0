@@ -11,17 +11,19 @@ import {
 } from '@angular/core';
 
 import { SectionId, education, job, person, sections, skills, smallerWork, work } from './content';
-import { ParticleField } from './particle-field';
+import { Sky } from './sky';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
+  host: { '(document:keydown.escape)': 'close()' },
 })
 export class App {
   private readonly doc = inject(DOCUMENT);
-  private readonly sky = viewChild.required<ElementRef<HTMLCanvasElement>>('sky');
-  private field?: ParticleField;
+  private readonly back = viewChild.required<ElementRef<HTMLCanvasElement>>('back');
+  private readonly front = viewChild.required<ElementRef<HTMLCanvasElement>>('front');
+  private sky?: Sky;
 
   protected readonly person = person;
   protected readonly sections = sections;
@@ -36,14 +38,20 @@ export class App {
   protected readonly mailDomain = person.email.slice(person.email.indexOf('@'));
 
   protected readonly active = signal<SectionId>('home');
-  protected readonly picked = signal(0);
-  protected readonly current = computed(() => this.work[this.picked()]);
+  protected readonly openId = signal<string | null>(null);
+  protected readonly openIndex = computed(() => this.work.findIndex((w) => w.id === this.openId()));
+  protected readonly openItem = computed(() => this.work[this.openIndex()] ?? null);
 
   constructor() {
     const destroyRef = inject(DestroyRef);
 
     afterNextRender(() => {
-      this.field = new ParticleField(this.sky().nativeElement);
+      this.sky = new Sky(
+        this.back().nativeElement,
+        this.front().nativeElement,
+        Object.fromEntries(this.work.map((w) => [w.id, w.art])),
+      );
+
       let queued = false;
       const onScroll = () => {
         if (queued) return;
@@ -54,40 +62,55 @@ export class App {
         });
       };
       addEventListener('scroll', onScroll, { passive: true });
-      addEventListener('resize', onScroll);
       this.track();
+
+      // A shared link like …/#project-kanakx opens that project.
+      const fromLink = location.hash.match(/^#project-(.+)$/)?.[1];
+      if (fromLink && this.work.some((w) => w.id === fromLink)) this.open(fromLink);
 
       destroyRef.onDestroy(() => {
         removeEventListener('scroll', onScroll);
-        removeEventListener('resize', onScroll);
-        this.field?.destroy();
+        this.sky?.destroy();
+        this.lockScroll(false);
       });
     });
   }
 
-  protected pick(index: number): void {
-    this.picked.set(index);
-    this.paint();
-    // On phones the tabs scroll sideways: keep the chosen one in view.
-    this.doc
-      .getElementById(`tab-${this.work[index].id}`)
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  protected open(id: string): void {
+    this.openId.set(id);
+    this.sky?.open(id);
+    this.lockScroll(true);
+    history.replaceState(null, '', `#project-${id}`);
+    // Move focus into the panel once it has drawn, so keyboard and screen-reader users follow.
+    requestAnimationFrame(() => this.doc.getElementById('project-title')?.focus({ preventScroll: true }));
   }
 
-  /** Arrow keys move between project tabs, as in any tab list. */
-  protected onTabKey(event: KeyboardEvent, index: number): void {
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
-    let next: number | undefined;
-    if (step) next = (index + step + this.work.length) % this.work.length;
-    if (event.key === 'Home') next = 0;
-    if (event.key === 'End') next = this.work.length - 1;
-    if (next === undefined) return;
-    event.preventDefault();
-    this.pick(next);
-    this.doc.getElementById(`tab-${this.work[next].id}`)?.focus();
+  protected close(): void {
+    const id = this.openId();
+    if (!id) return;
+    this.openId.set(null);
+    this.sky?.open(null);
+    this.lockScroll(false);
+    history.replaceState(null, '', location.pathname + location.search);
+    this.doc.querySelector<HTMLElement>(`.const[data-id="${id}"]`)?.focus({ preventScroll: true });
   }
 
-  /** Works out which section is in the middle of the screen. */
+  protected step(by: number): void {
+    const next = (this.openIndex() + by + this.work.length) % this.work.length;
+    this.open(this.work[next].id);
+  }
+
+  protected hover(id: string | null): void {
+    this.sky?.hover(id);
+  }
+
+  /** On phones the project opens as a sheet over the page, so the page behind stops scrolling. */
+  private lockScroll(on: boolean): void {
+    const phone = matchMedia('(max-width: 899px)').matches;
+    this.doc.documentElement.classList.toggle('locked', on && phone);
+  }
+
+  /** Works out which section is in the middle of the screen, for the menu. */
   private track(): void {
     const line = innerHeight * 0.45;
     let found: SectionId = this.active();
@@ -98,17 +121,7 @@ export class App {
         break;
       }
     }
-    const atEnd = innerHeight + scrollY >= this.doc.documentElement.scrollHeight - 4;
-    if (atEnd) found = 'contact';
+    if (innerHeight + scrollY >= this.doc.documentElement.scrollHeight - 4) found = 'contact';
     this.active.set(found);
-    this.paint();
-  }
-
-  /** Sends the particles to the picture of the active section. */
-  private paint(): void {
-    const id = this.active();
-    if (!this.field) return;
-    const art = id === 'work' ? this.current().art : this.sections.find((s) => s.id === id)!.art;
-    this.field.show(art, `#${id} .art`);
   }
 }

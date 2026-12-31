@@ -1,25 +1,22 @@
-<canvas #sky class="sky" aria-hidden="true"></canvas>
-<div class="glow" aria-hidden="true"></div>
+<canvas #back class="sky" aria-hidden="true"></canvas>
 
-<a class="skip" href="#work">Skip to work</a>
+<a class="skip" href="#experience">Skip to experience</a>
 
 <header class="top">
   <a class="brand" href="#home" aria-label="Gokulakannan A, back to the top">GK<span>.</span></a>
+  <nav class="nav" aria-label="Sections">
+    @for (s of sections; track s.id) {
+      <a [href]="'#' + s.id" [class.on]="active() === s.id" [attr.aria-current]="active() === s.id ? 'true' : null">
+        <span class="mark" aria-hidden="true"></span>{{ s.label }}
+      </a>
+    }
+  </nav>
   <a class="resume" [href]="person.resume" target="_blank" rel="noopener">Resume <span aria-hidden="true">↓</span></a>
 </header>
 
-<nav class="rail" aria-label="Sections">
-  @for (s of sections; track s.id) {
-    <a [href]="'#' + s.id" [attr.aria-label]="s.label" [class.on]="active() === s.id" [attr.aria-current]="active() === s.id ? 'true' : null">
-      <span class="txt">{{ s.label }}</span>
-      <span class="dot" aria-hidden="true"></span>
-    </a>
-  }
-</nav>
-
 <main>
-  <section id="home" class="panel" aria-labelledby="home-title">
-    <div class="copy">
+  <section id="home" class="hero" [class.open]="openId()" aria-labelledby="home-title">
+    <div class="intro" [attr.inert]="openId() ? '' : null">
       <p class="kicker">{{ person.role }} · {{ person.city }}</p>
       <h1 id="home-title">Gokulakannan A</h1>
       <p class="role">Angular and TypeScript, from Figma to release.</p>
@@ -28,119 +25,139 @@
         problems I actually have.
       </p>
       <div class="actions">
-        <a class="btn" href="#work">See my work</a>
+        <button type="button" class="btn" (click)="open(work[0].id)">Open a project</button>
         <a class="btn ghost" [href]="person.resume" target="_blank" rel="noopener">Resume (PDF)</a>
       </div>
+      <p class="hint"><span class="twinkle" aria-hidden="true"></span>Each group of stars is a project. Tap one.</p>
       <p class="status"><span class="pulse" aria-hidden="true"></span>{{ person.status }}</p>
     </div>
-    <div class="art" aria-hidden="true"></div>
-  </section>
 
-  <section id="work" class="panel work" aria-labelledby="work-title">
-    <div class="work-side">
-      <div>
-        <p class="kicker">01 · Selected work</p>
-        <h2 id="work-title">Things I've built</h2>
-      </div>
-      <div class="art" aria-hidden="true"></div>
-      <div class="tabs" role="tablist" aria-label="Projects">
-        @for (w of work; track w.id; let i = $index) {
-          <button
-            type="button"
-            role="tab"
-            [id]="'tab-' + w.id"
-            [attr.aria-selected]="i === picked()"
-            [attr.aria-controls]="'panel-work'"
-            [tabIndex]="i === picked() ? 0 : -1"
-            (click)="pick(i)"
-            (keydown)="onTabKey($event, i)"
-          >
-            <span class="num">0{{ i + 1 }}</span>{{ w.title }}
-          </button>
-        }
-      </div>
-    </div>
-
-    <div id="panel-work" class="detail-wrap" role="tabpanel" [attr.aria-labelledby]="'tab-' + current().id">
-      @for (item of [current()]; track item.id) {
-        <article class="detail">
-          <p class="meta">{{ item.meta }}</p>
-          <h3>{{ item.title }}</h3>
-          <p>{{ item.summary }}</p>
-          <p class="part"><strong>My part.</strong> {{ item.myPart }}</p>
-          <ul class="chips" aria-label="Built with">
-            @for (s of item.stack; track s) {
-              <li>{{ s }}</li>
-            }
-          </ul>
-
-          @if (item.phoneShots; as shots) {
-            <div class="phones">
-              @for (s of shots; track s.src) {
-                <img [src]="s.src" [alt]="s.alt" width="416" height="900" loading="lazy" />
-              }
-            </div>
-          }
-
-          @if (item.siteShots; as shots) {
-            <div class="sites">
-              @for (s of shots; track s.src) {
-                <figure>
-                  <a [href]="s.link" target="_blank" rel="noopener">
-                    <img [src]="s.src" [alt]="s.alt" width="1440" height="900" loading="lazy" />
-                  </a>
-                  <figcaption>
-                    <a [href]="s.link" target="_blank" rel="noopener">{{ s.caption }}&nbsp;<span aria-hidden="true">↗</span></a>
-                  </figcaption>
-                </figure>
-              }
-            </div>
-          }
-
-          @if (item.links; as links) {
-            <p class="links">
-              @for (l of links; track l.href) {
-                <a class="btn small ghost" [href]="l.href" target="_blank" rel="noopener">{{ l.label }}&nbsp;<span aria-hidden="true">↗</span></a>
-              }
-            </p>
-          }
-          @if (item.note) {
-            <p class="note">{{ item.note }}</p>
-          }
-        </article>
+    <div class="map" role="group" aria-label="Projects, drawn as constellations">
+      @for (w of work; track w.id) {
+        <button
+          type="button"
+          class="const"
+          [attr.data-id]="w.id"
+          [style.left.%]="w.pos.x"
+          [style.top.%]="w.pos.y"
+          [class.active]="openId() === w.id"
+          [attr.aria-expanded]="openId() === w.id"
+          aria-controls="project"
+          (click)="open(w.id)"
+          (mouseenter)="hover(w.id)"
+          (mouseleave)="hover(null)"
+          (focus)="hover(w.id)"
+          (blur)="hover(null)"
+        >
+          <span class="shape" aria-hidden="true"></span>
+          <span class="name">{{ w.title }}</span>
+          <span class="year">{{ w.year }}</span>
+        </button>
       }
     </div>
-  </section>
 
-  <section id="experience" class="panel flip" aria-labelledby="exp-title">
-    <div class="art" aria-hidden="true"></div>
-    <div class="copy">
-      <p class="kicker">02 · Experience · {{ job.when }}</p>
-      <h2 id="exp-title">{{ job.where }}</h2>
-      <p class="role">{{ job.title }}</p>
-      <ul class="points">
-        @for (p of job.points; track p) {
-          <li>{{ p }}</li>
+    <div class="scrim" (click)="close()" aria-hidden="true"></div>
+
+    <aside id="project" class="project" aria-label="Project details" [attr.inert]="openId() ? null : ''">
+      @if (openItem(); as item) {
+        <div class="focus" aria-hidden="true"></div>
+        @for (it of [item]; track it.id) {
+          <article class="card">
+            <div class="card-top">
+              <p class="meta">{{ it.meta }}</p>
+              <button type="button" class="icon" (click)="close()" aria-label="Close project">✕</button>
+            </div>
+            <h2 id="project-title" tabindex="-1">{{ it.title }}</h2>
+            <p>{{ it.summary }}</p>
+            <p class="part"><strong>My part.</strong> {{ it.myPart }}</p>
+            <ul class="chips" aria-label="Built with">
+              @for (s of it.stack; track s) {
+                <li>{{ s }}</li>
+              }
+            </ul>
+
+            @if (it.phoneShots; as shots) {
+              <div class="phones">
+                @for (s of shots; track s.src) {
+                  <img [src]="s.src" [alt]="s.alt" width="416" height="900" loading="lazy" />
+                }
+              </div>
+            }
+
+            @if (it.siteShots; as shots) {
+              <div class="sites">
+                @for (s of shots; track s.src) {
+                  <figure>
+                    <a [href]="s.link" target="_blank" rel="noopener">
+                      <img [src]="s.src" [alt]="s.alt" width="1440" height="900" loading="lazy" />
+                    </a>
+                    <figcaption>
+                      <a [href]="s.link" target="_blank" rel="noopener">{{ s.caption }}&nbsp;<span aria-hidden="true">↗</span></a>
+                    </figcaption>
+                  </figure>
+                }
+              </div>
+            }
+
+            @if (it.links; as links) {
+              <p class="links">
+                @for (l of links; track l.href) {
+                  <a class="btn small ghost" [href]="l.href" target="_blank" rel="noopener">{{ l.label }}&nbsp;<span aria-hidden="true">↗</span></a>
+                }
+              </p>
+            }
+            @if (it.note) {
+              <p class="note">{{ it.note }}</p>
+            }
+
+            <div class="pager">
+              <button type="button" class="btn small ghost" (click)="step(-1)">← Previous</button>
+              <span class="count">{{ openIndex() + 1 }} / {{ work.length }}</span>
+              <button type="button" class="btn small ghost" (click)="step(1)">Next →</button>
+            </div>
+          </article>
         }
-      </ul>
-      <div class="edu">
-        <p class="meta">{{ education.when }}</p>
-        <p class="edu-title">{{ education.title }}</p>
-        <p>{{ education.where }}</p>
-      </div>
-    </div>
+      }
+    </aside>
   </section>
 
-  <section id="skills" class="panel" aria-labelledby="skills-title">
-    <div class="copy">
-      <p class="kicker">03 · Skills</p>
-      <h2 id="skills-title">What I work with</h2>
-      @for (g of skills; track g.heading) {
-        <div class="group">
-          <h3>{{ g.heading }}</h3>
+  <section id="experience" class="block" aria-labelledby="exp-title">
+    <header class="block-head">
+      <p class="kicker">Experience</p>
+      <h2 id="exp-title">Where I've worked</h2>
+    </header>
+    <ol class="timeline">
+      <li>
+        <p class="meta">{{ job.when }}</p>
+        <h3>{{ job.title }}</h3>
+        <p class="where">{{ job.where }}</p>
+        <ul class="points">
+          @for (p of job.points; track p) {
+            <li>{{ p }}</li>
+          }
+        </ul>
+      </li>
+      <li>
+        <p class="meta">{{ education.when }}</p>
+        <h3>{{ education.title }}</h3>
+        <p class="where">{{ education.where }}</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="skills" class="block" aria-labelledby="skills-title">
+    <header class="block-head">
+      <p class="kicker">Skills</p>
+      <h2 id="skills-title">My star chart</h2>
+      <p class="legend">The brighter the star, the more I use it.</p>
+    </header>
+    <div class="chart">
+      @for (g of skills; track g.heading; let i = $index) {
+        <div class="group" [attr.data-level]="i">
+          <h3><span class="star" aria-hidden="true"></span>{{ g.heading }}</h3>
           <ul class="chips">
-            @for (i of g.items; track i) {
-              <li>{{ i }}</li>
+            @for (s of g.items; track s) {
+              <li>{{ s }}</li>
             }
           </ul>
           @if (g.note) {
@@ -160,14 +177,14 @@
         </dl>
       </div>
     </div>
-    <div class="art" aria-hidden="true"></div>
   </section>
 
-  <section id="contact" class="panel flip" aria-labelledby="contact-title">
-    <div class="art" aria-hidden="true"></div>
-    <div class="copy">
-      <p class="kicker">04 · Contact</p>
+  <section id="contact" class="block" aria-labelledby="contact-title">
+    <header class="block-head">
+      <p class="kicker">Contact</p>
       <h2 id="contact-title">Hiring for a frontend role?</h2>
+    </header>
+    <div class="contact-body">
       <p class="lede">Write to me. I'm an immediate joiner and open to relocation.</p>
       <a class="mail" [href]="'mailto:' + person.email">{{ mailUser }}<wbr />{{ mailDomain }}</a>
       <ul class="contact">
@@ -176,7 +193,9 @@
         <li><span>GitHub</span><a [href]="person.github" target="_blank" rel="noopener">Kannan-Dev-01</a></li>
         <li><span>Resume</span><a [href]="person.resume" target="_blank" rel="noopener">One-page PDF</a></li>
       </ul>
-      <p class="foot">© {{ year }} {{ person.name }} · Built with Angular and a canvas full of pixels</p>
+      <p class="foot">© {{ year }} {{ person.name }} · Built with Angular, under a sky of canvas pixels</p>
     </div>
   </section>
 </main>
+
+<canvas #front class="fx" aria-hidden="true"></canvas>

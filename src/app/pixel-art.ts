@@ -1,4 +1,4 @@
-// Small pixel pictures that the particles gather into, one per section or project.
+// Small pixel pictures that a project's stars fly into when it is opened.
 // Each row is a string; every character is one pixel and '.' is empty.
 // Rows of different lengths are centred, so a picture can be drawn without padding.
 
@@ -19,38 +19,6 @@ export const PALETTE: Record<string, string> = {
 };
 
 const PICTURES: Record<string, string[]> = {
-  // Home: a laptop showing </>
-  laptop: [
-    'gggggggggggggggggg',
-    'gddddddddddddddddg',
-    'gddddtddddpdtddddg',
-    'gdddtddddpdddtdddg',
-    'gddtddddpdddddtddg',
-    'gdddtddpdddddtdddg',
-    'gddddtpdddddtddddg',
-    'gddddddddddddddddg',
-    'gddlllllldddmmmddg',
-    'gddddddddddddddddg',
-    'gggggggggggggggggg',
-    'mmmmmmmmmmmmmmmmmmmmmm',
-    'gggggggggggggggggggg',
-  ],
-
-  // Experience: a briefcase
-  briefcase: [
-    'gggggg',
-    'g....g',
-    'mmmmmmmmmmmmmmmmmm',
-    'mmmmmmmmmmmmmmmmmm',
-    'mmmmmmmmmmmmmmmmmm',
-    'ddddddddwwdddddddd',
-    'mmmmmmmmwwmmmmmmmm',
-    'mmmmmmmmmmmmmmmmmm',
-    'mmmmmmmmmmmmmmmmmm',
-    'mmmmmmmmmmmmmmmmmm',
-    'mmmmmmmmmmmmmmmmmm',
-  ],
-
   // Clinic suite: a clinic with a red cross sign
   clinic: [
     'wwwwww',
@@ -141,38 +109,6 @@ const PICTURES: Record<string, string[]> = {
     'gggggggggggggggggggg',
   ],
 
-  // Skills: a light bulb
-  bulb: [
-    '...yyyyyy...',
-    '..yyyyyyyy..',
-    '.yyyywwyyyy.',
-    '.yyywyyyyyy.',
-    '.yyyyyyyyyy.',
-    '.yyyyyyyyyy.',
-    '..yyyyyyyy..',
-    '...yyyyyy...',
-    '....oooo....',
-    '...gggggg...',
-    '....gggg....',
-    '...gggggg...',
-    '....gggg....',
-  ],
-
-  // Contact: an envelope with a stamp
-  envelope: [
-    'wwwwwwwwwwwwwwwwwwww',
-    'wtwwwwwwwwwwwwwwwwtw',
-    'wwtwwwwwwwwwwwwwwtww',
-    'wwwtwwwwwwwwwwwwtwww',
-    'wwwwtwwwwwwwwwwtwwww',
-    'wwwwwtwwwwwwwwtwwwww',
-    'wwwwwwttwwwwttwwwwww',
-    'wwwwwwwwttttwwwwwwww',
-    'wwwwwwwwwwwwwwwwwwww',
-    'wwwwwwwwwwwwwwwppwww',
-    'wwwwwwwwwwwwwwwppwww',
-    'wwwwwwwwwwwwwwwwwwww',
-  ],
 };
 
 export interface Cell {

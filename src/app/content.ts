@@ -1,5 +1,6 @@
 // Everything the page says lives here, so the wording can be changed without touching the layout.
-// `art` names the pixel picture (see pixel-art.ts) that the particles form for that part of the page.
+// Each project is a constellation in the sky (constellations.ts, keyed by `id`); `pos` places it on the
+// sky map in percent, and `art` names the pixel picture (pixel-art.ts) its stars fly into.
 
 export interface Shot {
   src: string;
@@ -11,6 +12,8 @@ export interface Shot {
 export interface WorkItem {
   id: string;
   art: string;
+  pos: { x: number; y: number };
+  year: string;
   title: string;
   meta: string;
   summary: string;
@@ -36,11 +39,10 @@ export const person = {
 };
 
 export const sections = [
-  { id: 'home', label: 'Home', art: 'laptop' },
-  { id: 'work', label: 'Work', art: '' },
-  { id: 'experience', label: 'Experience', art: 'briefcase' },
-  { id: 'skills', label: 'Skills', art: 'bulb' },
-  { id: 'contact', label: 'Contact', art: 'envelope' },
+  { id: 'home', label: 'Sky' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'contact', label: 'Contact' },
 ] as const;
 
 export type SectionId = (typeof sections)[number]['id'];
@@ -49,6 +51,8 @@ export const work: WorkItem[] = [
   {
     id: 'clinic',
     art: 'clinic',
+    pos: { x: 14, y: 4 },
+    year: '2025 – 26',
     title: 'Clinic Management Suite',
     meta: '2025 – 2026 · Muoooum Software',
     summary:
@@ -61,6 +65,8 @@ export const work: WorkItem[] = [
   {
     id: 'kanakx',
     art: 'coin',
+    pos: { x: 60, y: 0 },
+    year: '2026',
     title: 'KanakX',
     meta: '2026 · Personal · Android',
     summary:
@@ -80,6 +86,8 @@ export const work: WorkItem[] = [
   {
     id: 'nenai',
     art: 'drops',
+    pos: { x: 36, y: 42 },
+    year: '2026',
     title: 'Nenai',
     meta: '2026 · Personal · Android',
     summary:
@@ -99,6 +107,8 @@ export const work: WorkItem[] = [
   {
     id: 'viyu',
     art: 'chat',
+    pos: { x: 70, y: 50 },
+    year: '2026',
     title: 'VIYU',
     meta: '2026 · Muoooum Software · macOS, iOS, Android, Windows',
     summary:
@@ -111,6 +121,8 @@ export const work: WorkItem[] = [
   {
     id: 'sites',
     art: 'browser',
+    pos: { x: 6, y: 64 },
+    year: '2025',
     title: 'Company websites',
     meta: '2025 · Triyom',
     summary: 'Three marketing sites, each built from a Figma design and checked from phone to desktop.',
